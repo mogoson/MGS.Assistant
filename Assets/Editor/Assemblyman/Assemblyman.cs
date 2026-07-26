@@ -34,7 +34,7 @@ namespace MGS.Assemblyman.Editor
         private List<string> selectAssems = new();
 
         private const string SYSTEM = "System";
-        private string filter = "System,Unity";
+        private string filter = "System,Unity,mscorlib,netstandard";
         private string keyword = string.Empty;
         private Vector2 scrollPos = Vector2.zero;
         #endregion
