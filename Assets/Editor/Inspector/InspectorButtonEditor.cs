@@ -11,6 +11,7 @@
  *************************************************************************/
 
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -20,26 +21,36 @@ namespace MGS.Inspector.Editor
     [CustomEditor(typeof(MonoBehaviour), true)]
     public class InspectorButtonEditor : UnityEditor.Editor
     {
+        protected Dictionary<string, MethodInfo> btnMethods = new();
+
+        protected virtual void OnEnable()
+        {
+            var btnAttrType = typeof(InspectorButtonAttribute);
+            var methods = target.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            foreach (var method in methods)
+            {
+                if (Attribute.IsDefined(method, btnAttrType))
+                {
+                    var btnAttr = Attribute.GetCustomAttribute(method, btnAttrType) as InspectorButtonAttribute;
+                    var btnName = string.IsNullOrEmpty(btnAttr.displayName) ? method.Name : btnAttr.displayName;
+                    btnMethods[btnName] = method;
+                }
+            }
+        }
+
         public override void OnInspectorGUI()
         {
             base.OnInspectorGUI();
             OnInspectorCustomGUI();
         }
 
-        protected void OnInspectorCustomGUI()
+        protected virtual void OnInspectorCustomGUI()
         {
-            var methods = target.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            foreach (var method in methods)
+            foreach (var btnMethod in btnMethods)
             {
-                var btnAttrType = typeof(InspectorButtonAttribute);
-                if (Attribute.IsDefined(method, btnAttrType))
+                if (GUILayout.Button(btnMethod.Key))
                 {
-                    var btnAttr = Attribute.GetCustomAttribute(method, btnAttrType) as InspectorButtonAttribute;
-                    var btnName = string.IsNullOrEmpty(btnAttr.displayName) ? method.Name : btnAttr.displayName;
-                    if (GUILayout.Button(btnName))
-                    {
-                        method.Invoke(target, default);
-                    }
+                    btnMethod.Value.Invoke(target, default);
                 }
             }
         }
