@@ -12,7 +12,7 @@
 
 using System;
 
-namespace MGS.Inspector.Editor
+namespace MGS.Inspector
 {
     [AttributeUsage(AttributeTargets.Method)]
     public class InspectorButtonAttribute : Attribute

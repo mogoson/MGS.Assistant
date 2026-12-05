@@ -1,7 +1,9 @@
 {
     "name": "MGS.Inspector.Editor",
     "rootNamespace": "MGS.Inspector.Editor",
-    "references": [],
+    "references": [
+        "GUID:c65794e74ba520a4094667fcbd20d369"
+    ],
     "includePlatforms": [
         "Editor"
     ],
