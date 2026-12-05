@@ -47,6 +47,12 @@ namespace MGS.ScriptDiemaker.Editor
 
         static void OnWillCreateAsset(string metaPath)
         {
+            var authorName = EditorPrefs.GetString(USER_AUTHOR);
+            if (string.IsNullOrEmpty(authorName))
+            {
+                return;
+            }
+
             var assetPath = metaPath.Replace(META_EXTENSION, string.Empty);
             if (Regex.IsMatch(Path.GetExtension(assetPath), SCRIPT_EXTENSIONS))
             {
@@ -61,7 +67,7 @@ namespace MGS.ScriptDiemaker.Editor
                         header = header.Replace(COPYRIGHT_YEAR, DateTime.Now.Year.ToString());
                         header = header.Replace(COMPANY_NAME, EditorPrefs.GetString(USER_COMPANY));
                         header = header.Replace(SCRIPT_NAME, Path.GetFileName(assetPath));
-                        header = header.Replace(AUTHOR_NAME, EditorPrefs.GetString(USER_AUTHOR));
+                        header = header.Replace(AUTHOR_NAME, authorName);
                         header = header.Replace(CREATE_DATE, DateTime.Now.ToString("MM/dd/yyyy"));
 
                         File.WriteAllText(assetPath, $"{header}\r\n{content}");
